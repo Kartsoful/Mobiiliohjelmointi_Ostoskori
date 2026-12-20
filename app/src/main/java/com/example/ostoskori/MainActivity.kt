@@ -297,7 +297,7 @@ fun ShoppingCartScreen(
                     }
                     DropdownMenu(
                         expanded = expanded,
-                        onDissmissRequest = {
+                        onDismissRequest = {
                             expanded = false
                         }
                     ) {
