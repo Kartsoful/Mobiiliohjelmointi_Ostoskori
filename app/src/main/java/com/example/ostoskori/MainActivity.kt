@@ -27,6 +27,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NavController
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.example.ostoskori.ui.theme.OstoskoriTheme
 
 class MainActivity : ComponentActivity() {
@@ -36,7 +43,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             OstoskoriTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    ShoppingCartScreen(
+                    ShoppingCartApp(
                         modifier = Modifier.padding(innerPadding)
                     )
                     /*Greeting(
@@ -50,8 +57,100 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+
+@Composable
+fun ShoppingCartApp(modifier: Modifier) {
+    val navController = rememberNavController()
+
+    NavHost(
+        navController = navController,
+        startDestination = "home"
+    ) {
+        composable(route = "home") {
+            ShoppingCartScreen(
+                navController = navController,
+                modifier = modifier
+            )
+        }
+        composable(
+            route = "cart/{coffeeCount}/{milkCount}/{totalPrice}",
+            arguments = listOf(
+                navArgument("coffeeCount") {
+                    type = NavType.IntType
+                },
+                navArgument("milkCount") {
+                    type = NavType.IntType
+                },
+                navArgument("totalPrice") {
+                    type = NavType.FloatType
+                }
+            ))
+        { backStackEntry: NavBackStackEntry ->
+
+            val coffeeCount:Int =
+                backStackEntry.arguments?.getInt("coffeeCount") ?: 0
+
+            val milkCount: Int =
+                backStackEntry.arguments?.getInt("milkCount") ?: 0
+
+            val totalPrice: Float =
+                backStackEntry.arguments?.getInt("totalPrice") ?: 0f
+
+//            val coffeeCount:String? =
+//                backStackEntry.arguments?.getString("coffeeCount")
+//
+//            val milkCount:String? =
+//                backStackEntry.arguments?.getString("milkCount")
+//
+//            val totalPrice:String? =
+//                backStackEntry.arguments?.getString("totalPrice")
+            CartScreen(
+                navController = navController,
+                modifier = modifier,
+                coffeeCount = coffeeCount,
+                milkCount = milkCount,
+                totalPrice = totalPrice
+            )
+        }
+    }
+}
+
+@Composable
+fun CartScreen(
+    navController: NavController,
+    modifier: Modifier,
+    coffeeCount: Int,
+    milkCount: Int,
+    totalPrice: Float) {
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Text("Shopping cart details")
+        Button(
+            onClick = {
+                navController.navigate("home")
+            }
+        ) {
+            Text("Return to home")
+        }
+        Button(
+            onClick = {
+                navController.popBackStack()
+            }
+        ) {
+            Text("Pop back stack")
+        }
+
+        Text("Coffee: $coffeeCount")
+        Text("Milk: $milkCount")
+        Text("Total price: $totalPrice euros")
+    }
+}
+
 @Composable
 fun ShoppingCartScreen(
+    navController: NavController,
     modifier: Modifier = Modifier
 ) {
     var coffeeCount by rememberSaveable { mutableIntStateOf(0) }
@@ -65,7 +164,7 @@ fun ShoppingCartScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text(
-            text = "Ostoskori",
+            text = "Ostoskorisovellus",
             style = MaterialTheme.typography.headlineMedium
         )
         CoffeeItem(
@@ -107,6 +206,13 @@ fun ShoppingCartScreen(
             text = "Loppusumma: %.2f e".format(totalPrice),
             style = MaterialTheme.typography.titleLarge
         )
+        Button(
+            onClick = {
+                navController.navigate("cart/$coffeeCount/$milkCount/$totalPrice")
+            }
+        ) {
+            Text("View shopping cart")
+        }
     }
 }
 
