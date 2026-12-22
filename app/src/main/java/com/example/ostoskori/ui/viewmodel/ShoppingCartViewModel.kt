@@ -4,11 +4,24 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.ostoskori.model.Product
+import com.example.ostoskori.model.ProductModel
 import com.example.ostoskori.model.ShoppingCartModel
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 class ShoppingCartViewModel: ViewModel() {
 
+    var isLoading by mutableStateOf(false)
+        private set
+    var errorMessage by mutableStateOf<String?>(null)
+        private set
+    private val productModel = ProductModel()
     val model = ShoppingCartModel()
+    var products by mutableStateOf<List<Product>>(emptyList())
+        private set
     var coffeeCount by mutableStateOf(0)
         private set
 
@@ -43,6 +56,27 @@ class ShoppingCartViewModel: ViewModel() {
 
     var totalPrice by mutableStateOf(0.0)
         private set
+
+    fun loadProducts() {
+        if (isLoading) return
+
+        viewModelScope.launch {
+//            delay(3000)
+//            productInfo = "Products loaded"
+//            productModel.getProducts()
+            isLoading = true
+            errorMessage = null
+            try {
+                products = productModel.getProducts()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                errorMessage = "Loading products failed"
+            } finally {
+                isLoading = false
+            }
+        }
+    }
 
     fun calculateTotal() {
 //        totalPrice = subtotal + deliveryPrice
